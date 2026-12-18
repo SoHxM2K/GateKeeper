@@ -1,51 +1,142 @@
 package com.gatekeeper.management.dto.requestDto;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public record RouteRequest(
-        @NotBlank(message = "Route name is required")
-        @Size(max = 100, message = "Route name must be at most 100 characters")
-        String name,
+public class RouteRequest {
 
-        @NotBlank(message = "Source path prefix is required")
-        @Pattern(regexp = "^/.*", message = "Source path prefix must start with '/'")
-        String sourcePathPrefix,
+    @NotBlank
+    @Size(max = 100)
+    private String routeId;
 
-        @NotBlank(message = "Target base URL is required")
-        @Pattern(regexp = "^https?://.*", message = "Target base URL must start with http:// or https://")
-        String targetBaseUrl,
+    @NotBlank
+    @Size(max = 200)
+    private String name;
 
-        @NotEmpty(message = "At least one HTTP method is required")
-        Set<@NotBlank(message = "HTTP method must not be blank") String> allowedMethods,
+    @NotBlank
+    @Size(max = 500)
+    private String pathPattern;
 
-        boolean authRequired,
+    @NotBlank
+    @Size(max = 1000)
+    private String targetBaseUrl;
 
-        boolean enabled,
+    @NotBlank
+    @Size(max = 500)
+    private String targetPathPrefix;
 
-        @Min(value = 100, message = "Timeout must be at least 100 ms")
-        @Max(value = 60000, message = "Timeout must be at most 60000 ms")
-        Integer timeoutMs,
+    @Min(1)
+    private Integer requestsPerMinute;
 
-        @Valid
-        List<HeaderRuleRequest> headerRules
-) {
-    public record HeaderRuleRequest(
-            @NotBlank(message = "Header action is required")
-            String action,
+    @NotNull
+    @Min(1)
+    private Integer responseTimeoutMs;
 
-            @NotBlank(message = "Header name is required")
-            String headerName,
+    private boolean idempotencyEnabled;
+    private boolean active;
 
-            String headerValue
-    ) {
+    @NotEmpty
+    private Set<@NotBlank String> allowedMethods
+            = new HashSet<String>();
+
+    @NotNull
+    private List<@Valid HeaderRuleRequest> headerRules
+            = new ArrayList<HeaderRuleRequest>();
+
+    public String getRouteId() {
+        return routeId;
+    }
+
+    public void setRouteId(String routeId) {
+        this.routeId = routeId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getPathPattern() {
+        return pathPattern;
+    }
+
+    public void setPathPattern(String pathPattern) {
+        this.pathPattern = pathPattern;
+    }
+
+    public String getTargetBaseUrl() {
+        return targetBaseUrl;
+    }
+
+    public void setTargetBaseUrl(String targetBaseUrl) {
+        this.targetBaseUrl = targetBaseUrl;
+    }
+
+    public String getTargetPathPrefix() {
+        return targetPathPrefix;
+    }
+
+    public void setTargetPathPrefix(String targetPathPrefix) {
+        this.targetPathPrefix = targetPathPrefix;
+    }
+
+    public Integer getRequestsPerMinute() {
+        return requestsPerMinute;
+    }
+
+    public void setRequestsPerMinute(Integer requestsPerMinute) {
+        this.requestsPerMinute = requestsPerMinute;
+    }
+
+    public Integer getResponseTimeoutMs() {
+        return responseTimeoutMs;
+    }
+
+    public void setResponseTimeoutMs(Integer responseTimeoutMs) {
+        this.responseTimeoutMs = responseTimeoutMs;
+    }
+
+    public boolean isIdempotencyEnabled() {
+        return idempotencyEnabled;
+    }
+
+    public void setIdempotencyEnabled(boolean idempotencyEnabled) {
+        this.idempotencyEnabled = idempotencyEnabled;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public Set<String> getAllowedMethods() {
+        return allowedMethods;
+    }
+
+    public void setAllowedMethods(Set<String> allowedMethods) {
+        this.allowedMethods = allowedMethods;
+    }
+
+    public List<@Valid HeaderRuleRequest> getHeaderRules() {
+        return headerRules;
+    }
+
+    public void setHeaderRules(List<@Valid HeaderRuleRequest> headerRules) {
+        this.headerRules = headerRules;
     }
 }
